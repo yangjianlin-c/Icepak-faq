@@ -29,6 +29,7 @@ jobs:
             texlive-fonts-extra \
             texlive-font-utils \
             fonts-noto-cjk \
+            ghostscript \
             latexmk
 
       - name: Convert EPS figures for XeLaTeX
