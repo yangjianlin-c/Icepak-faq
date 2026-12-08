@@ -1,0 +1,75 @@
+\def\faqversion{2.1}
+\def\betaversion{ }
+
+\documentclass[adobefonts,UTF8]{ctexart}
+\usepackage{ctex-faq}
+\graphicspath{{fig/}}
+
+%\RCS $Revision: 0.2 $
+%\RCS $Date: 2009/05/10 13:57:07 $
+%\RCS $State: Rel $
+
+
+\makeindex
+
+\begin{document}
+
+\hypersetup{pdftitle={ICEPAK FAQ},%
+           pdfauthor={yangjianlin@gmail.com},%
+           pdfsubject={Chinese ICEPAK FAQ},%
+           pdfkeywords={ICEPAK Chinese}}
+
+\input{content/title}
+
+\tableofcontents
+
+\input{content/about}
+\input{content/concept}
+\input{content/model}
+\input{content/mesh}
+\input{content/solve}
+\input{content/post}
+\input{content/help}
+
+\label{lastquestion}
+
+\appendix
+
+\begin{thebibliography}{99}
+
+\bibitem{iceug}
+Fluent Inc.,
+Icepak 4.3 User's Guide,  2006
+
+\bibitem{thermal_finishes}
+Thermal Finishes Data, http://www.tak2000.com/data/finish.htm
+
+\bibitem{cfd-online}
+http://xoptimum.narod.ru/eng/links/cfd-online.htm
+\end{thebibliography}
+
+\printindex
+
+\clearpage
+\section{Contributors}
+
+\contrib[yangjianlin@gmail.com]{杨建林}
+
+\begin{small}
+\vfill \noindent \rule{0.3\textwidth}{0.5pt}
+\hypertarget{copyright}{}
+
+\noindent Copyright \copyright 2026 all the Contributors to Icepak FAQ. Some rights reserved.
+
+\noindent Icepak FAQ的作者拥有版权~\copyright 2026。保留部分权利。
+
+\noindent
+本作品采用\href{https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh}
+{知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议}进行许可。
+你可以下载、分享和修改本文档，但必须注明出处，非商业用途，并以相同协议发布衍生作品。不得售卖本文档。
+\end{small}
+
+\FAQChangeList
+
+\clearpage
+\end{document}

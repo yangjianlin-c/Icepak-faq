@@ -1,0 +1,62 @@
+\section{后处理}
+\Question[]{How do I save postprocessing images (plane cuts, objects faces, etc.)?}{0.3}{0.3}
+
+Under "Post" click on "Load/Save". Choose "Save To File" and the postprocessing files will be saved.
+
+\Question[]{How do I retrieve saved postprocessing images?}{0.3}{0.3}
+
+Under "Post" click on "Load/Save". Choose "Load From File" and the images will be loaded.
+
+\Question[]{The maximum temperature in the postprocessing scale is very high. What is happening?}{0.3}{0.3}
+
+The computation may have diverged or the model is inherently inconsistent. Check the consistency of your model, and then the mesh quality. You may also check the relaxation factors, as they may be too high for the problem.
+
+\Question[]{How do I display the minimum and maximum temperature limits on a particular object?}{0.3}{0.3}
+Choose "Object-face" and display temperature contours on the the object of your choice. Edit the contour settings and choose "This object", instead of "Global limits".
+
+\Question[]{How do I get the heat flux from an object?}{0.3}{0.3}
+
+Use "Report". Click "Report" and then "Define summary". Click "New" and select the desired object and set "Value" to "Heat flux". Click "Edit" and select the desired quantity (e.g. total heat flow) and then click "Write" (twice) to display results.
+
+\Question[]{How do I get heat transfer coefficient data for an object?}{0.3}{0.3}
+
+Use "Report". Select the desired object after clicking "Define summary" and then "New". Then set "Value" to "Heat transfer coefficient" and click "Edit" and set the reference temperature to the average flow temperature around the object. Click "Write" twice to display the results.
+
+\Question[]{What is the "tail-window"?}{0.3}{0.3}
+
+The "tail-window" displays the progress of your computation, including the compilation of data in Fluent/UNS, the level of iterations reached, and the current residual errors of flow and energy equations.
+
+\Question[]{How do I disable the "tail-widow"?}{0.3}{0.3}
+
+Before starting the solver, click off the "Show diagnostic output from solver" button in "Solution/Solve".
+
+\Question[]{How do I restart from a previous solution and continue computation?}{0.3}{0.3}
+
+In "Solution/Solve", click the "Restart" button and proceed. Icepak will read the data from the previous solution and write new data.
+
+\Question[]{How do I get temperature results at a point in my domain?}{0.3}{0.3}
+
+Use the "Point" option in "Post" and specify the coordinates of the point. You can also drag this point using shift and the mouse (left button) to any point inside the cabinet. The color of the point will indicate the magnitude of the variable under consideration.
+
+\Question[]{I have multiple solutions, how do I choose the set I want?}{0.3}{0.3}
+
+Go to "Post/Solution ID" and select the desired solution.
+
+\Question[]{How do I print the solution displayed on my window?}{0.3}{0.3}
+
+Go to the options menu in the top right hand corner of the Icepak inteface and click "Print" and write the image to a file in one of the formats provided (GIF, Tiff, JPEG, etc.). Then print the file using the appropriate command for your printer. The file is saved in the directory .../modelname, where modelname is the name of the model currently displayed.
+
+\Question[]{My postprocessing images don't make sense, what is going on?}{0.3}{0.3}
+
+There may be two main possibilities:
+
+* The solution has diverged or has not yet converged.
+* You have many postprocessing images superimposed over one another. Check to see if you have many plane cuts and object faces active, and deactivate all but one for proper viewing.
+
+\Question[]{How do I display temperature contours on a group of objects?}{0.3}{0.3}
+
+First group the objects by going to "Model/Groups". Then click "Post" and "Object face" and select "groups" as your object. The temperature limits can be global or the minimum and maximum for the group, i.e., "This object".
+
+\Question[]{How do I display the region of maximum temperature?}{0.3}{0.3}
+
+Use the "Isosurface" option in "Post". Specify the temperature for the Isosurface and Icepak will display the region where the temperature is equal to the specified value.

@@ -1,0 +1,316 @@
+\section{热分析基本概念}
+
+
+\Question[]{Icepak使用的是何种CFD求解方法？}{0.3}{1.0}
+
+Icepak使用的是基于控制体积的CFD方法。其基本思路是：将计算区域划分为一系列控制体积，将待求解微分方程对每一个控制体积积分得出离散方程。有限体积法的关键是在导出离散方程过程中，需要对界面上的被求函数本身及其导数的分布作出某种形式的假定。用有限体积法导出的离散占程可以保证具有守恒特性，而且离散方程系数物理意义明确，计算量相对较小。
+
+1980 年，S.V.Patanker 在其专著《Numerical Heat Transfer and Fluid Flow》中对有限体积法作了全面的阐述。此后，该方法得到了广泛应用，是目前CFD 应用最广的一种方法。当然，对这种方法的研究和扩展也在不断进行，如P.Chow 提出了适用于任意多边形非结构网格的扩展有限体积法。
+
+Icepak使用的FLUENT/UNS求解器，正是基于这种方法，另外还采用了非结构化多重网格技术。更详细的信息可以参考FLUENT/UNS User's Guide, Volume 2。
+
+\Question[]{为什么在CFD分析时需划分网格或单元？}{0.3}{1.0}
+
+%We use CFD analysis because we can't solve the governing equations for fluid flow and heat transfer in a closed form. That is, at present, these equations cannot be solved without some approximation. In a CFD analysis, we approximate the differential equations by a number of algebraic equations each representing a small sub-domain called a cell. Each cell is assumed to have a uniform temperature, velocity, or any other variable of interest. And these variables are iteratively obtained by solving the algebraic equations.%
+
+我们之所以进行CFD分析，是因为无法以封闭形式求解流体流动和热传递的控制方程。也就是说，目前，只能近似求解这些方程。在CFD分析中，我们用一系列代数方程组来近似表示微分方程，每个方程组代表一个小的子域，称为一个单元。假设每个单元内的温度，速度，或任何其他感兴趣的变量是均匀分布的。通过迭代求解代数方程组得到这些变量的解。
+
+网格划分是指，在对指定问题进行CFD计算之前，首先要将计算区域离散化，即对空间上连续的计算区域进行划分，把它划分成许多个子区域，并确定每个区域中的节点，从而生成网格。然后，将控制方程在网格上离散，即将偏微分格式的控制方程转化为各个节点上的代数方程组。此外，对于瞬态问题，还需要涉及时间域离散。
+
+对于在求解域内所建立的偏微分方程，理论上是有精确解或解析解的。但是，由于所处理的问题自身的复杂性，如复杂的边界条件，或者方程自身的复杂性等，造成很难获得方程的精确解。因此，就需要通过数值的方法把计算域内有限数量位置（即网格节点）上的因变量值当作基本未知量来处理，从而建立通过求解代数方程组来得到这些节点值，而计算域内其他位置上的值则根据节点位置上的值来确定。
+
+这样，偏微分方程定解问题的数值解法可分为两个阶段。首先，用网格线将连续的计算域划分为有限离散点（网格节点）集，并选取适当的途径将微分方程及其定解条件转化为网格节点上相应的代数方程组，即建立离散方程组；然后，在计算机上求解离散方程组，得到节点上的解。节点之间的近似解，一般认为光滑变化，原则上可以应用插值方法确定，从而得到定解问题在整个计算域上的近似解。这样，用变量的离散分布近似解代替了定解问题精确解的连续数据，这种方法称为离散近似。可以预料，当网格节点很密时，离散方程的解将趋近于相应微分方程的精确解。
+
+\Question[]{为什么需要迭代求解？}{0.3}{1.0}
+%\Question[]{Why do we need to iterate?}{0.3}{0.3}
+%We need to iterate because direct solution techniques are generally not economical. They take a longer time to solve and need a lot of storage for all the variables involved. In addition, the algebraic equations in most cases are non-linear. In other words, the coefficients of these equations are not constant, but functions of the variables to be solved. Therefore, direct methods still need to update these values iteratively.
+
+因为直接求解方程需要大量的时间和内存，是不经济的。另外，在大多数情况下的代数方程是非线性的。换言之，这些方程的系数是不恒定的，要求解这些方程的变量，即使是使用直接求解方法仍然需要反复地更新这些值。
+
+\Question[]{使用Icepak是否必须掌握CFD知识?}{0.3}{1.0}
+%\Question[]{Is it necessary to know a lot about CFD to use Icepak?}{0.3}{0.3}
+%Prior knowledge of CFD is helpful, but not essential. Icepak is designed to take care of many of the controls and settings a seasoned CFD user is required to provide. For example, the meshing process is nearly automatic, many of the controls are set to optimum values (defaults), and the type of flow and heat transfer typically used is very basic. Moreover, any needed basics in CFD are given as part of the Icepak training. Users are encouraged to gain additional understanding of CFD by consulting their primary support.
+
+如果了解一些CFD知识是有帮助的，但不是必需的。 例如，网格划分过程几乎是自动完成的，许多控制参数已设置为最佳值（默认值），通常流体与传热类型是非常基础的。ICEPAK软件设计的时候为经验丰富的CFD用户提供了许多控制和设置选项。
+
+\Question[]{What is under-relaxation?}{0.3}{0.3}
+
+"Under-relaxation" is a factor used in CFD computations to slow down the computation so that it does not diverge. A CFD solver starts from guessed values of temperature, pressure, velocities, etc. Then, through a step by step (iterative) process, it arrives at the correct values of temperature, pressure, and velocities. In each step of the iteration process, the variables are updated by adding corrections. However, the corrections initially calculated in CFD solvers are usually more than what can be incorporated to get a converged solution. In other words, if the corrections are added in full, the computation will gradually diverge. To avoid this situation, we only add a portion of the corrections after each iteration. The fraction or factor we use to calculate the true corrections is called "under-relaxation". The default relaxation values in Icepak are 0.3 for pressure, 0.7 for momentum, and 1.0 for temperature.
+
+\Question[]{Why do some computations take a longer time to converge than others?}{0.3}{0.3}
+
+It depends on many factors. One factor is the mesh size. Models with larger meshes take a longer time to converge than models with smaller meshes. Another factor is the complexity of the model. Models with complicated flows take a longer time to converge than models with less complicated flows. The rate of convergence is also affected by relaxation factors, initial conditions, whether the flow is steady or transient, etc.
+
+\Question[]{How accurate is a CFD solution?}{0.3}{0.3}
+
+A CFD solution is as accurate as the model it represents. That is, if all of the important factors are taken into account and a proper mesh is constructed and the model converges well, you will get excellent results. Deviations from the correct solution can be attributed to one of the above factors. So, for accurate solution, build your model with the important objects in place, construct a good mesh, and solve the model to full convergence.
+
+\Question[]{How do I verify that the solution is correct?}{0.3}{0.3}
+
+To verify whether the solution is correct, you may use various approaches. One is to compare the solution with experimantal data. If you don't have experimental data for the current model but have data for a similar model, you can build the similar model first and verify the accuracy of your solutions. You can also get a feel for the accuracy of your solution by building simple (text book) models which have known solutions. And it is always a good practice to check for consistency of your solutions, i.e., check whether mass and heat flows balance, if the trends of heat and fluid flow make sense, whether the regions of maximum temperature and velocity are what you expect, etc.
+
+\Question[]{What is the difference between laminar flows and turbulent flows?}{0.3}{0.3}
+
+Laminar flows are low velocity, orderly flows. For a given fluid, the viscosity of such flows is nearly constant and the laws that govern these flows are rather simple. On the other hand, turbulent flows are chaotic flows. The laws that govern these flows are very complicated. The effective viscosity in these flows is not constant but depends on many flow and geometric variables. It varies not only from flow to flow, but also from location to location within a given flow.
+
+\Question[]{什么是湍流模型？}{0.3}{1.0}
+%\Question[]{What are turbulence models?}{0.3}{0.3}
+%For laminar flows, the viscosity is nearly constant for a given fluid except in cases where the temperature variation is substantial. The flow can be modeled by assuming a constant (known) viscosity. For turbulent flows, however, the effective turbulent viscosity is not constant, but varies from flow to flow and from location to location. So, we first calculate the turbulent viscosity at every location in the domain. This is achieved by using turbulence models. Over the years, many turbulence models have been proposed, ranging from simple models to very complicated ones. In Icepak, two turbulence models are available: the zero-equation model and the two-equation model. If you are not familiar with turbulence models, we recommend that you use the zero-equation model
+
+对于层流，除了在温度显著变化的情况下，给定流体的粘度几乎是恒定的。因此，可以将流体模型的粘度定义为一个已知常数。但是对于湍流流体，其有效湍流粘度不是常数，随流体及位置改变。因此，我们首先通过使用湍流模型，计算在域每个位置上内湍流粘度。在过去的几年中，许多湍流模型被提出，包括从简单的模型到非常复杂的模型。在ICEPAK，有两种湍流模型可供选择：zero-equation和two-equation模型。如果对湍流模型不太了解，建议使用默认的zero-equation模型。
+
+\Question[]{什么是耦合热传递？}{0.3}{1.0}
+
+%This is a heat transfer situation where the domain includes both solid and fluid regions. In some CFD codes, these two regions are dealt with separately and the effect of one on the other is established iteratively. In Icepak, the laws that govern fluid flow and heat transfer are solved over the entire region (that includes the solid as well as the liquid) through interface coupling relations.%
+
+包括流体和固体域的热交换。在某些CFD程序中，这两个域的热交换是分开处理的，通过迭代求解建立两个域间的联系。ICEPAK通过边界耦合关系中整个域中（包括固体和液体）求解流体流动和热传递控制方程。
+
+\Question[Q-concept-thermaltransfer]{热能传递的基本方式}{0.1}{0.2}
+热能的传递有三种基本方式：热传导、热对流和热辐射。
+\begin{description}
+  \item[\tmd{热传导}（Heat Conduction）] 传导是两种直接接触的介质(固体，流体或气体)之间的传热。在热传导中，能量用以自由电子的移动或晶格振动(lattice vibration)的方式传递。
+  \item[\tmd{热对流}（Convect）] 对流是发生在有温差的表面和运动流体之间的传热。
+  \item[\tmd{热辐射}（Radiation）] 物体通过电磁波来传递能量的方式称为\tmd{辐射}。物体会因各种原因发出辐射能，其中因热的原因发出辐射能的现象称为\tmd{热辐射}。
+\end{description}
+
+\Question[Q-concept-re]{雷诺数}{0.2}{0.2}
+\tmd{雷诺数}表征液流惯性力与粘滞力相对大小，可用以判别流动形态的无因次数，记作$Re$。雷诺数的定义式为：
+
+\begin{equation}
+Re=\frac{\rho vL}{\mu}=\frac{vL}{\nu}
+\end{equation}
+
+式中$\rho, \mu, \nu$分别为液体的密度、动力粘滞系数、运动粘滞系数；$v, L$为流动的特征速度和特征长度。
+
+雷诺数较小时，粘性效应在整个流场中起主要作用，流动为层流。雷诺数大时，紊动混掺起决定作用，流动为紊流。对于同样的液流装置，由层流转换为紊流时的雷诺数恒大于紊流向层流转换的雷诺数。前者称上临界雷诺数，其值随试验条件而变，很不稳定；后者称下临界雷诺数，其值比较稳定，对于一般条件下的管流（圆管直径为特征长度，断面平均流速为特征速度），约为2300。
+
+\Question[Q-concept-flow]{层流和紊流}{0.2}{0.2}
+
+液体由于存在粘滞性而具有两种流动形态。液体质点作有条不紊的运动，彼此不相混掺的形态称为层流。液体质点作不规则运动、互相混掺、轨迹曲折混乱的形态叫做紊流。它们传递动量、热量和质量的方式不同：层流通过分子间相互作用，紊流主要通过质点间的混掺。紊流的传递速率远大于层流。
+
+\tmd{层流}（turbulent flow），是指流体质点不相互混杂，流体作有序的成层流动。流体在管内流动时，其质点沿着与管轴平行的方向作平滑直线运动。此种流动称为层流或滞流，亦有称为直线流动的。
+
+层流只存在粘滞切应力。在简单的剪切流中，粘滞切应力：
+\begin{equation}
+Re=\mu\frac{du}{dy}
+\end{equation}
+
+式中为剪切变形速度,亦即速度沿垂直方向的变化率；μ为动力粘滞系数,只和液体种类及温度有关的常数。此式表达了著名的牛顿内摩擦定律。层流中摩擦阻力及沿程水头损失均与流速的一次方成正比，流速分布呈抛物线型。
+
+
+流体微团的轨迹没有明显的不规则脉动。相邻流体层间只有分子热运动造成的动量交换。常见的层流有毛细管或多孔介质中的流动、轴承润滑膜中的流动、绕流物体表面边界层中的流动等。能量损失与流速的一次方成正比。 粘性占主要作用，遵循牛顿内摩擦定律。
+
+\tmd{紊流}（turbulent flow），亦称湍流，是指速度、压力等物理量在时间和空间中发生不规则脉动的流体运动。
+
+流体作湍流时，阻力大流量小，能量耗损增加。紊流受粘性和紊动的共同作用。
+
+可以用雷诺数来量化。雷诺数较小时，黏滞力对流场的影响大于惯性力，流场中流速的扰动会因黏滞力而衰减，流体流动稳定，为层流；反之，若雷诺数较大时，惯性力对流场的影响大于黏滞力，流体流动较不稳定，流速的微小变化容易发展、增强，形成紊乱、不规则的湍流流场。
+　　流态转变时的雷诺数值称为临界雷诺数。一般管道雷诺数Re＜2300为层流状态，Re＞4000为湍流状态，Re＝2300～4000为过渡状态。
+
+\Question[Q-concept-resistence]{热阻}{0.1}{0.2}
+\tmd{热阻} （thermal resistance）是导热介质两端的温度差与通过热流功率的比，它是反映介质阻止热量传递的能力的综合参量。公式为：
+
+\begin{equation}
+R=\Delta T/Q
+\end{equation}
+式中：$R$热阻（包括导热、对流和辐射的热阻）（℃/ W），$\Delta T$介质的平均温度与散热空间环境温度之差（℃），$Q$介质的耗热量（W）。
+
+按导热材料和导热方式的不同热阻分为：导热热阻、对流热阻、辐射热阻和接触热阻。
+\begin{description}
+  \item[导热热阻] 当热量在物体内部以热传导的方式传递时，遇到的热阻称为\tmd{导热热阻}。对于热流经过的截面积不变的平板，导热热阻为：\\
+  \begin{equation}
+  R=L/(kA)
+  \end{equation}\\
+  其中$L$为平板的厚度，$A$为平板垂直于热流方向的截面积，$k$为平板材料的热导率。
+  \item [对流热阻] 在对流换热过程中，固体壁面与流体之间的热阻称为\tmd{对流换热热阻}。\\
+  \begin{equation}
+  R=1/(hA)
+  \end{equation}\\
+其中$h$为对流换热系数，$A$为换热面积。
+  \item [辐射热阻] 两个温度不同的物体相互辐射换热时的热阻称为\tmd{辐射热阻}。如果两个物体都是黑体，且忽略两物体间的气体对热量的吸收则辐射热阻为1/A1F1-2或1/A2F2-1。其中A1和A2为两物体相互辐射的表面积，F1-2和1/A2F2-1为辐射角系数。
+  \item [接触热阻] 当热量流过两个相接触的固体的交界面时，界面对热流表现出明显的热阻，称为\tmd{接触热阻}。产生接触热阻的主要原因是，任何外表看来接触良好的两物体，直接接触的实际面积只是交界面的一部分（图一），其余是缝隙。热量依靠缝隙内气体的热传导和热辐射进行传播，而它们的传热能力远不及一般的固体材料。接触热阻使热流流过交界面时，沿热流方向温度T发生突然下降。减小接触热阻的措施是：①增加两物体接触面的压力，使物体交界面上的突出部分变形，从而减小缝隙增大接触面；②在交界面处涂上较高导热能力的胶状物体——导热脂。
+\end{description}
+
+\Question{常用的散热方式有哪些？}{0.1}{0.1}
+常用的散热方式有：
+\begin{itemize}
+  \item 自然对流空气散热。自然对流空气散热主要用于低功耗，是最简单最便宜的冷却方法。
+  \item 强迫对流空气散热。强迫对流空气散热主要用于相对较大的功耗，要求有风扇,离心机等来强迫空气流动
+  \item 浸润冷却。浸润冷却是把元件浸润在惰性绝缘流体中(如弗里昂)，用于冷却大的热载荷。这种冷却的典型应用包括大型主机，超级计算机，大功率交换器等。
+  \item 沸腾冷却。沸腾冷却靠一种沸腾流体吸收热量，主要用于大功率。
+  \item 热管。热管是一种被使用被动的方法把热量从一个地方传递到另一个地方的装置。在一端流体蒸发把热量吸走，在另一端压缩流体把热量释放出来。
+  \item 冷板。冷板是一个金属块，由强迫对流的液体冷却，电路板或组件就安装在冷板上。用于军用设备和大功率电子器件
+  \item 热电冷却。热电冷却器是一种固体的热泵，没有移动的部分或是工作流体。利用Peltier效应把热量从由一个地方传递到时另一个地方。
+  \item 微通道冷却。微通道冷却是一种用于处理在热耗元件上紧密排列的微小翅片的散热的方法。冷却剂可以是液体也可以是流体。
+  \item 微喷射冷却。
+\end{itemize}
+
+\Question[Q-concept-flowcool]{风冷散热原理}{0.1}{0.1}
+从热力学的角度来看，物体的吸热、放热是相对的，凡是有温度差存在时，就必然发生热从高 温处传递到低温处，这是自然界和工程技术领域中极普遍的一种现象。而热传递的方式有三 种：辐射、对流、传导，其中以热传导为最快。我们要讨论的风冷散热，实际上就是强制对流 散热。
+
+对流换热是指流体与其相接触的固体表面或流体，而这具有不同温度时所发生的热量转移过 程。热源将热量以热传导方式传至导热导热介质，再由介质传至散热片基部，由基部将热量传 至散热片肋片并通过风扇与空气分子进行受迫对流，将热量散发到空气中。风扇不断向散热 片吹入冷空气，流出热空气，完成热的散热过程。
+
+对流换热即受导热规律的支配，又受流体流动规律的支配，属于一种复杂的传热过程，表现在 对流换热的影响因素比较多。
+\begin{itemize}
+  \item 按流体产生流动的原因不同，可分为自然对流和强制对流。
+  \item 按流动性质来区分，有层流和紊流之别。流体从层流过渡到紊流是由于流动失去稳定性的结果。一般以雷诺数（Re）的大小，作为层流或紊流的判断依据。
+  \item 流体的物性对对流换热的影响。例如，粘度、密度、导热系数、比热、导温系数等等，它们随流体不同而不同，随温度变化而变化，从而改变对流换热的效果。
+  \item 换热表面的几何条件对对流换热的影响。其中包括：
+  \begin{itemize}
+\item 管道中的进口、出口段的长度，形状以及流道本身的长度等；
+\item 物体表面的几何形状，尺寸大小等；
+\item 物体表面，如管道壁面、平板表面等的粗糙程度；
+\item 物体表面的位置（平放、侧放、垂直放置等）以及流动空间的大小。
+  \end{itemize}
+  \item 流体物态改变的影响。
+  \item 换热面的边界条件，如恒热流、恒壁温等，也会影响对流换热。
+\end{itemize}
+
+\Question[]{温度对电子元器件有哪些影响？}{0.2}{0.2}
+
+一般而言，温度升高电阻阻值降低；高温会降低电容器的使用寿命；高温会使变压器、扼流圈绝缘材料的性能下降，一般变压器、扼流圈的允许温度要低于95C；温度过高还会造成焊点合金结构的变化-IMC增厚，焊点变脆，机械强度降低；结温的升高会使晶体管的电流放大倍数迅速增加，导致集电极电流增加，又使结温进一步升高，最终导致元件失效。
+
+\Question[]{风道的设计原则}{0.2}{0.2}
+
+风道尽可能短，缩短管道长度可以降低风道阻力。尽可能采用直的锥形风道，直管加工容易，局部阻力小。风道的截面尺寸最好和风扇的出口一致，以避免因变换截面而增加阻力损失，截面形状可为圆形，也可以是正方形或长方形。
+
+\Question[]{什么情况下需考虑辐射换热？}{0.2}{0.2}
+
+\begin{itemize}
+  \item 如果物体表面的温度低于50℃，可忽略辐射换热的影响。因为此时辐射波长相当长，处于不可见的红外区。而在红外区，一个良好的发射体也是一个良好的吸收体，发射率和吸收率与物体表面的颜色无关，可忽略颜色对辐射换热的影响。
+  \item 对于强迫风冷，由于散热表面的平均温度较低，一般可忽略辐射换热的影响。
+\end{itemize}
+
+辐射换热面积计算时，如表面积不规则，应采用投影面积。即沿表面各部分绷紧绳子求得的就是这一投影面积。辐射传热要求辐射表面必须彼此可见。
+
+\Question[]{什么情况下需使用强迫风冷方式散热？}{0.2}{0.2}
+
+根据应用环境的通风条件，可由散热器表面的热流密度来粗略判断使用自然风冷还是强迫风冷方式散热：
+
+\begin{itemize}
+  \item 对通风条件较好的场合，如果散热器表面的热流密度小于0.039$W/cm^2$，可采用自然风冷；如果散热器表面的热流密度大于0.039$W/cm^2$而小于0.078$W/cm^2$，须采用强迫风冷。
+  \item 对通风条件较恶劣的场合，如果散热器表面的热流密度小于0.024$W/cm^2$，可采用自然风冷；如果散热器表面的热流密度大于0.024$W/cm^2$而小于0.078$W/cm^2$，必须采用强迫风冷。
+\end{itemize}
+
+\Question[]{风扇噪音与转速有何关系？}{0.2}{0.2}
+
+噪音降低变化按下式计算：
+
+\begin{equation}
+N_2 = N_1 + 50 log_{10} (RPM_2/RPM_1)
+\end{equation}
+
+有时由于没有合适的风机而选择了转速较高的风机，在保证设计风量的条件下，可以通过调整风机的电压或其他方式降低风扇的转速，从而降低风扇的噪音。
+
+例如：一电源模块采用一个轴流风扇进行冷却，为了有效抑止噪音，要求风扇只有在监控点的温度高于85℃才全速运转，其余情况风扇必须半速运转。已知风扇全速运转时转速为2000RMP，噪音为40dBA，求在半速运转时风扇的噪音为多少？如果已知全速运转时风扇的工作点为(50CFM,0.3IN.H2O)，试求风扇在半速运转时的工作点。
+
+解：根据风扇定律
+
+\begin{align} \label{E:fanlow}
+N_2 &= N_1 + 50 \log_{10} (RPM_2/RPM_1) \\ \notag
+   &= 40 + 50 \log_{10} (1000/2000) = 24.9dBA\\
+P_2 &= P_1 (RPM2/RPM1)^2\\ \notag
+ &= 0.3(1000/2000)^2=0.075 in.H_2O\\
+CFM_2 &= CFM_1 (RPM_2/RPM_1)\\ \notag
+ &= 50(1000/2000)=25 CFM
+\end{align}
+
+
+\Question[Q-turbulence-model]{湍流模型}{0.2}{0.2}
+
+湍流现象可以说是自然界最普遍最复杂的现象了，由于他在空间以及时间所包含的尺度非常多，以目前的计算机能力以及数值方法直接通过数值求解N-S方程（即DNS）来得到准确的数值解是不可能的，当前研究该现象主要基于雷诺平均方程（RANS）以及大涡模拟（LES）方法，所能模拟的尺度取决于采用的网格尺度，对于更小尺度则要求助于各种SGS（Sub Grid Scale,亚格子尺度）模型来近似。
+
+湍流模型，是以雷诺平均运动方程与脉动运动方程为基础，依靠理论与经验的结合，引进一系列模型假设，而建立起的一组描写湍流平均量的封闭方程组。
+
+所有的湍流模型问题，都是针对封闭时均以后的方程为目的的，在时均化处理的过程中，一次项处理前后形式没有变化，二次项会出现包含脉动值的附加项。对于这个附加项的处理，boussinesq提出了波悉尼可假设，从而使问题加以简化，这就是常用的湍流黏性系数法，在之后的时间里，围绕波悉尼可假设，从而出现了零方程，一方程，二方程等等的湍流模型，虽然这些湍流模型方程在物理意义上是解释不通的，但是，它们能够较好的处理好湍流在工程应用中的问题。
+
+\begin{enumerate}
+  \item Algebraic (Zero-Equation) Models
+
+
+The simplest (and least computationally expensive) models are the algebraic models. These are also called “zero-equation” models, because they do not solve an additional transport equation in order to predict the contributions of the turbulence. These models are not very general, so they are not used much anymore, but when they can be applied, they often give very good results.
+
+  \item One-Equation Models
+
+One level up in the turbulence modeling hierarchy are the one-equation models. These solve a single transport equation for a quantity which is used to obtain the turbulent viscosity.
+
+Currently, the most popular one-equation model is the Spalart-Allmaras model. This model has been shown to give acceptable results for a wide variety of situations and is known for its stability. Other one-equation models that are available in production codes include the Baldwin-Barth model and the Goldberg pointwise model.
+
+An advantage of the Goldberg model is that is does not require the calculation of the distance from each field point to the nearest wall. This makes it easier to implement than many other models. On the other hand, its results are often not as good as from the Spalart model (which does require a wall distance calculation).
+
+  \item Two-Equation Models
+
+As their name implies, these models require the solution of two additional governing equations in order to compute the contributions of turbulence to the mean flow. Along with the Spalart-Allmaras model, two-equation models make up the bulk of the turbulence models used for production CFD. Two of the most common models are the Menter SST model and the k-epsilon model, but there are many others (too numerous to mention).
+
+The SST model is a blend of a k-omega model, which is used near walls, and a k-epsilon model, which is used in regions far from walls. This model is fairly robust and generally does a good job near solid boundaries. It also is often found to do a better job at capturing recirculation regions than other models.
+
+The k-epsilon model would more properly be called a family of models. Specialized version have been developed for so many specific flow configurations that there are now almost as many different k-epsilon models as there are CFD practitioners trying to use them. Some of the more common variants include the Jones-Launder, Chien, and RNG k-epsilon models.
+
+A side note: You may have been confused, like I was, to read about "low Reynolds number" models applied to obviously high Reynolds number situations. The "low Reynolds number" designation means that the model can be used throughout boundary layers and beyond. A model that is not "low Reynolds number" requires additional wall functions in order to correctly handle the effect of viscous walls.
+
+\item More Exotic RANS Models
+
+More recently, as greater computer resources have become available, there has been a renewed effort to look at modeling the Reynolds stresses directly instead of reducing the all effects of turbulent eddies to a turbulent viscosity term. As a result, there are now several variations of Reynolds stress models and algebraic stress models available in major CFD codes.
+
+These models are often quite computationally expensive, compared to a conventional one- or two-equation model, but under the right flow conditions, they have been shown to provide improved results.
+\end{enumerate}
+
+
+\Question[]{k-$\varepsilon$模型中的K和$\varepsilon$物理意义}{0.2}{0.2}
+
+K是紊流脉动动能（J），$\varepsilon$是紊流脉动动能的耗散率（\%）
+
+K 越大表明湍流脉动长度和时间尺度越大，$\varepsilon$越大意味着湍流脉动长度和时间尺度越小，它们是两个量制约着湍流脉动。
+
+但是由于湍流脉动的尺度范围很大，计算的实际问题可能并不会如上所说的那样存在一个确切的正比和反比的关系。在多尺度湍流模式中，湍流由各种尺度的涡动结构组成，大涡携带并传递能量，小涡则将能量耗散为内能。
+
+在入口界面上设置的K和湍动能尺度对计算的结果影响大
+
+至于k是怎么设定，参考fluent manual "turbulence modelling"
+
+作一个简单的平板间充分发展的湍流流动，基于$k-\varepsilon$模型。
+
+确定压力梯度有两种方案，一是给定压力梯度，二是对速度采用周期边界条件，压力不管！
+k-epsiloin湍流模型参数设置：
+k－动能能量；epsilon－耗散率；
+在运用两方程湍流模型时这个k值是怎么设置的呢？epsilon可以这样计算吗？
+epsilon＝Cu*k*k/Vt
+
+这些在软件里有详细介绍。陶的书中有类似的处理，假定了进口的湍流雷诺数。
+fluent帮助里说，用给出的公式计算就行。
+k－e模型的收敛问题！
+应用k－e模型计算圆筒内湍流流动时，网格比较粗的时计算结果能收敛，但是当网格比较
+密的时候，湍流好散率就只能收敛到10的－2次方，请问大侠有没有解决的办法？
+用粗网格的结果做初场.
+网格加密不是根本原因，更本的原因是在加密过程中，部分网格质量差，
+注意改进网格质量，应该就会好转.
+在求解标准k-e双方程湍流模型时（采用涡粘假设，求湍流粘性系数，然后和N－S方程耦
+合求解粘性流场），发现湍动能产生项（雷诺应力和一个速度张量相乘组成的项）出现负
+值，请问是不是一种错误现象？如果是错误现象一般怎样避免。另外处理湍动能产生项采
+用什么样的差分格式最好。而且因为源项的影响，使得程序总是不稳定，造成k,e值出现负
+值，请问有什么办法克服这种现象。
+你可以试试这里计算的时候加一个判断，出现负值的时候强制为一个很小的正值。
+这可能是因为你采用的数值格式的问题，一般计算程序对k方程都要做一定处理，
+以保证k的正定。比如，强制规定源项与0的关系，以使数值计算稳定。
+
+就ke模型而言。
+它是problem dependent.对简单的无弯曲无旋转无...的湍流问题，它能算而且能给出好的结果，但对复杂的流动问题，它就不能使用了。
+出现负的ke不仅仅是计算格式的问题，
+更重要的是模型问题，
+没有谁能证明ke模型在任何流动问题中都能保证ke是正的。
+
+有这么一些办法避免ke出现负值
+1。对K＝ln(k)和E=ln(e)求解，问题：壁面ke=0难处理，
+2。先用层流计算500步，然后再用ke算，
+3。各种强制限制办法
+4。源项局部线性化。
+5。算到一定程度，如果k值趋势对了，就干脆不求ke方程了。
+
+
+描述流体运动（层流）的流体力学基本方程组是封闭的，而描述湍流运动的方程组由于采用了某种平均（时间平均或网格平均等）而不封闭，须对方程组中出现的新未知量采用模型而使其封闭，这就是CFD中的湍流模型。湍流模型的主要作用是将新未知量和平均速度梯度联系起来。目前，工程应用中湍流的数值模拟主要分三大类：直接数值模拟（DNS）；基于雷诺平均N-S方程组（RANS）的模型和大涡模拟（LES）。
+
+DNS是直接数值求解N-S方程组，不需要任何湍流模型，是目前最精确的方法。其优点在于可以得出流场内任何物理量（如速度和压力）的时间和空间演变过程，旋涡的运动学和动力学问题等。由于直接求解N-S方程，其应用也受到诸多方面的限制。第一：计算域形状比较简单，边界条件比较单一；第二：计算量大。影响计算量的因素有三个：网格数量、流场的时间积分长度（与计算时间长度有关）和最小旋涡的时间积分长度（与时间步长有关），其中网格数量是重要因素。为了得到湍流问题足够精确的解，要求能够数值求解所有旋涡的运动，因此要求网格的尺度和最小旋涡的尺度相当，即使采用子域技术，其网格规模也是巨大的。为了求解各个尺度旋涡的运动，要求每个方向上网格节点的数量与Re3/4成比例，考虑一个三维问题，网格节点的数量与Re9/4成比例。目前，DNS能够求解 Re(104)的范围。
+
+基于RANS的湍流模型采用雷诺平均的概念，将物理量区分为平均量和脉动量，将脉动量对平均量的影响用模型表示出来。目前，基于RANS方程已经发展了许多模型，几乎能对所有雷诺数范围的工程问题求解，并得出一些有用的结果。其缺点在于：第一：不同的模型解决不同类型的问题，甚至对于同一类型的问题，对应于不同的边界条件需要修改模型的常数；第二：由于不区分旋涡的大小和方向性，对旋涡的运动学和动力学问题考虑不足，不能用来对流体流动的机理进行描述。
+
+LES介于以上两种方法之间，具有两种方法的优点：将旋涡区分为大涡和小涡，对大涡直接求解，而对小涡采用模型。我们知道，大涡在流场中是能量的主要携带者，对流动具有决定性作用，由于受到边界条件的影响，不同的流场类型差异性很大，需要直接求解；小涡对湍流应力的影响很小，由于受到分子之间黏性的影响具有各相同性，适宜于模型化。这样，相比RANS的模型，LES具有通用型。目前能够直接求解范围Re(106)。随着壁面层（wall-layer）模型的发展，可以求解更高雷诺数的问题。

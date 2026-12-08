@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" width="120" height="40" role="img" aria-label="米克网 mekesim.com">
+  <title>米克网</title>
+  <g transform="translate(0 2) scale(1.5)" fill="#09090B">
+    <circle cx="6" cy="16" r="4" />
+    <circle cx="16" cy="19" r="3" />
+    <circle cx="14.5" cy="7.5" r="5.5" />
+  </g>
+  <text
+    x="44"
+    y="20"
+    fill="#09090B"
+    font-family="PingFang SC, sans-serif, Noto Sans SC, Microsoft YaHei"
+    font-size="18"
+    font-weight="700"
+    letter-spacing="0.36em"
+  >米克网</text>
+  <text
+    x="44"
+    y="33"
+    fill="#71717A"
+    font-family="Inter, Helvetica Neue, Arial, sans-serif"
+    font-size="10"
+    font-weight="500"
+  >mekesim.com</text>
+</svg>

@@ -1,0 +1,328 @@
+\section{求解}
+\Question[Q-slove-factor]{收敛因子应该如何确定？}{0.1}{0.1}
+由于流体力学中要求解非线性的方程，在求解过程中，控制变量的变化是很必要的，这就通过\tmd{松弛因子}（Relaxation Factors）来实现。它控制变量在每次迭代中的变化。也就是说，变量的新值为原值加上变化量乘以松弛因子。如：
+
+\begin{equation}
+ v_{i+1}=v_i + \omega \Delta v
+\end{equation}
+其中，$\omega$~为松弛因子，$\Delta v$~为速度变化量。
+
+松弛因子可控制收敛的速度和改善收敛的状况。
+\begin{equation*}\left\{
+  \begin{array}{ll}
+    \omega=1, & \hbox{相当于不用松弛因子；} \\
+    \omega>1, & \hbox{超松弛因子，加快收敛速度；}\\
+    \omega<1, & \hbox{欠松弛因子，改善收敛条件。}
+  \end{array}
+\right.\end{equation*}
+
+欠松弛主要防止两次迭代值相差太大引起非线性迭代过程的发散。松弛因子的值在0～1之间，越小表示两次迭代值之间变化越小，也就越稳定，但收敛也就越慢。一般来讲，大家都是在收敛不好的时候，采用一个较小的欠松弛因子。
+
+在Icepak 中默认的欠松弛因子对大多数问题的最优值。这个值适合于很多问题，但是对于一些特殊的非线性问题，如：某些湍流或者高Rayleigh数自然对流问题，在计算开始时要慎重减小欠松弛因子。
+
+对于大多数流动，不需要修改默认亚松弛因子。但是，如果出现不稳定或者发散你就需要减小默认的亚松弛因子了。最典型的情况是，松弛因子的增加会使残差有少量的增加，但是随着解的进行残差的增加又消失了。如果经过4到5步的迭代残差仍然增长，如果残差变化有几个量级，你就需要减小松弛因子重新计算。最为安全的方法就是在对松弛因子做任何修改之前先保存数据文件，并对解的算法做几步迭代以调节到新的参数。
+
+根据手册说明自然对流压力、动量Pressure/Momentum松弛因子分别是0.7/0.3，而强制对流则为0.3/0.7。
+
+\Question[Q-slove-flow]{流动状态应该如何选择？}{0.1}{0.2}
+
+对于自然对流和强制对流状态，对应的参数不同，如表~\ref{Tab:state_para}：
+
+\begin{table}[htp]
+\caption{自然对流和强制对流状态对应的参数}
+\label{Tab:state_para}
+\begin{center}
+\begin{tabular}{l|l}
+  \hline
+  自然对流 & 强制对流\\ \hline
+  Rayleigh (Ra) & Reynolds (Re)\\ \hline
+  Prandtl (Pr) & Peclet (Pe) \\
+  \hline
+\end{tabular}
+\end{center}
+\end{table}
+
+根据Icepak帮助手册中的说明：如果Reynolds(Re)数大于2000，或Rayleigh(Ra)数大于$5\times10^7$，则应设置为 Turbulent。实际上大多数问题都属于 Turbulent。
+
+Icepak会自动判断是属于自然对流还是强制对流，通过Reset可以看到参数Ra或Re的数值。
+
+\Question[Q-slove-gra]{什么情况下需设置重力参数？}{0.1}{0.1}
+有風扇为強制對流，应该是无須设定重力场。
+
+\Question[Q-slove-error]{残差曲线图代表的意义是什么？}{0.1}{0.1}
+如通常取~$10^{-3}$ ，表示迭代收敛~3~个量级以上。注意它表示数学上的稳定，但是不一定是物理上的收敛，必须经过热点(hot spot)监测或是整体速度场、压力场来判断。
+
+\Question[Q-slove-items]{迭代次数如何设置？}{0.1}{0.1}
+计算结束的两种可能，满足迭代次数或者满足收敛条件。视问题复杂程度，一般稍微设的大点，不要不收敛(只收敛条件)就迭代结束了。为保证计算精度，首先应确保计算收敛。可以通过设置monitor point来观测对象温度/速度，稳态场当其保持不变后可以认为计算收敛。
+
+\Question[Q-slove-items]{怎样判断计算结果是否收敛？}{0.1}{0.1}
+可以从以下三个方面判断计算结果的收敛性：
+\begin{itemize}
+  \item 观察点处的值不再随计算步骤的增加而变化；
+  \item 各个参数的残差随计算步数的增加而降低，最后趋于平缓；
+  \item 要满足质量守恒（计算中不牵涉到能量）或者是质量与能量守恒（计算中牵涉到能量）。
+\end{itemize}
+
+特别要指出的是，即使前两个判据都已经满足了，也并不表示已经得到合理的收敛解了，因为，如果松弛因子设置得太紧，各参数在每步计算的变化都不是太大，也会使前两个判据得到满足。此时就要再看第三个判据了。
+
+还需要说明的就是,一般我们都希望在收敛的情况下，残差越小越好，但是残差曲线是全场求平均的结果，有时其大小并不一定代表计算结果的好坏，有时即使计算的残差很大，但结果也许是好的，关键是要看计算结果是否符合物理事实，即残差的大小与模拟的物理现象本身的复杂性有关，必须从实际物理现象上看计算结果。
+
+\Question[Q-slove-model]{如何选择合适的计算模型？}{0.2}{0.2}
+计算模型对计算结果也有影响，对于同一种网格选择不同的计算模型，可以得到不同的计算结果，主要是因为各种计算模型的侧重点不同。Icepak 中湍流模型包括：
+
+RNGK-E模型考虑到了湍流漩涡，主要用于高应变率及流线弯曲程度较大的流动。带旋流修正K-E模型考虑了旋转和曲率的影响，主要用于旋转均匀剪切流、包含有射流和混合流的自由流动、管道内流动、边界层流动以及带有分离的流动。
+
+标准K-W模型是基于Wilcox K-E 模型，它是为考虑低雷诺数、可压缩性、剪切流传播而修改的，可以用于墙壁束缚流动和自由剪切流动。RSM 主要考虑了雷诺压力的各向异性，主要用于模拟飓风流动、燃烧室高速旋转流、管道中的二次流动!可见不同的计算模型具有不同的特点，适用于不同的场合。如果在没有正确分析具体模拟问题的流动特征的前提下选择计算模型，则可能使得流动与模型不匹配，仿真结果不能反映流动的真实情况，错误的指导设计。可见选择正确的计算模型在数值仿真中占据着重要的地位。
+
+
+\Question[]{What are the main solver controls in Icepak?}{0.3}{0.3}
+
+The main solver controls are: "Maximum nuber of iterations", "Convergence criteria", and "Under-relaxation factors".
+
+\Question[]{What is the "Maximum number of iterations" setting?}{0.3}{0.3}
+
+The "Maximum number of iterations" is the number of iterations the solver is allowed to make before stopping. Once this limit is reached, computations will stop, even if the convergence criteria are not met.
+
+\Question[]{What are "Convergence criteria"?}{0.3}{0.3}
+
+These are non-dimensional numbers that specify the maximum difference between successive results (such as temperature) under which convergence is declared. In other words, if the difference between the results of successive iterations is less than the convergence criteria, the computation must stop, even if the maximum number of iterations is not reached.
+
+\Question[]{What is the recommended value for convergence criteria?}{0.3}{0.3}
+
+The default convergence criteria are good for nearly all cases. There is no need to change the default settings. If a need arises to change these values, please contact your Icepak support engineer.
+
+\Question[]{What is an under-relaxation factor?}{0.3}{0.3}
+
+Under-relaxation is a factor that normally varies from 0-1. It is used to slow down the computation in order to avoid the possibility of divergence. If a relaxation factor of 0.7 is used for momentum, the latest velocity values are updated based on only 70\% of the difference between the current results and previous velocity values. In other words, unless a relaxation factor of 1.0 is used, the velocity values are updated only partially, by taking a percentage of the difference between the latest results and the previous ones.
+
+\Question[]{What are the recommended values for under-relaxation factors?}{0.3}{0.3}
+
+The default settings are good for most problems: 0.3 for pressure, 0.7 for momentum, and 1.0 for temperature. For some very difficult problems (some cases of natural convection and other complicated flows), you may use 0.7 for pressure, 0.3 for momentum and 1.0 for temperature. Note that the relaxation for temperature should always be 1.
+
+\Question[]{What is a convergence monitor?}{0.3}{0.3}
+
+This is a window that s hows the progress of the computation. It displays residual errors of continuity, velocities and temperature until the convergence criteria are met.
+
+\Question[]{How do I terminate computation before the iteration criteria are met?}{0.3}{0.3}
+
+Click the "Terminate" button found at the bottom of the convergence monitor. Icepak will stop once the current iteration is complete and the postprocessing data is written.
+
+\Question[]{How do I close the convergence monitor?}{0.3}{0.3}
+
+To close the monitor, click "Done" at the bottom of the monitor.
+
+\Question[]{How do I open the convergence monitor?}{0.3}{0.3}
+
+To open the convergence monitor, go to "Solution" and click "monitor" and then "Create".
+
+\Question[]{How will the cepak computation stop if I close the convergence monitor?}{0.3}{0.3}
+
+No, it will not stop unless the 'Terminate' button is clicked or the convergence criteria are met.
+
+\Question[]{What is a "case file"?}{0.3}{0.3}
+
+This is the input file to the solver. It is a compiled file that includes all information about the Icepak model (objects, grid, etc.) and solver controls.
+
+\Question[]{What is the "Reusing existing solver input files" button?}{0.3}{0.3}
+
+This allows you to use an existing case file without having to make another one. This should be used only when there are no changes made to the model and thus the case file (the input file to the solver) is not changed.
+
+\Question[]{What is the "Edit case file after writing" option?}{0.3}{0.3}
+
+This option is used for diagnostics purposes and some last minute changes after the case file is written. It is meant to be used by Icepak personnel. Consult your primary support engineer before attempting to use this option.
+
+\Question[]{What does "Don't start solver" mean?}{0.3}{0.3}
+
+It means Icepak will write the case file (the input file to the solver) and stop. The solver will not be started. This option may be used for running batch jobs manually, i.e., by running the SCRIPT file through a UNIX command. It may also be used by Icepak personnel to determine if the model constructed is consistent or the case file is written properly.
+
+\Question[]{What is a "...SCRIPT" file?}{0.3}{0.3}
+
+This is an executable file in UNIX nachines that runs the various Icepak steps and processes sequentially. It starts the solver, reads the case file, and writes the postprocessing files.
+
+\Question[]{What is a "...BAT" file?}{0.3}{0.3}
+
+This is an executable file in PCs that runs the various Icepak steps and processes sequentially. It starts the solver, runs the case file, and writes the post-processing files.
+
+\Question[]{How do I run the ...SCRIPT file in UNIX machines manually?}{0.3}{0.3}
+
+After compiling the SCRIPT file (using the "Don't start solver" option in "Solution/Solve", enter the following command:
+./...SCRIPT
+
+Where, ...SCRIPT is the complete name of the script file (e.g. job100.SCRIPT). This will run the SCRIPT file and get you the solution and post-processing files.
+
+\Question[]{How do I run the ...BAT file in PCs manually?}{0.3}{0.3}
+
+After compiling the ...BAT file (using the "Don't start solver" option in "Solution/Solve", enter the following command:
+...BAT
+
+Where, ...BAT is the complete name of the BAT file (e.g. run100.bat). This will run the batch file and get you the solution and post-processing files.
+
+\Question[]{My model converges in one iteration, why?}{0.3}{0.3}
+
+This is probably due to one of two reasons:
+
+* Some input or property value (such as conductivity) is zero. Check your blocks/plates to see if this is the reason.
+* In some natural convection cases, the velocities as well as the residual errors become zero, satifying convergence in one iteration. In this case, specify a small (non-zero) initial velocity and run the model.
+
+\Question[]{I am running a natural convection problem and my model is diverging, even though I have a good quality mesh. What could be the reason?}{0.3}{0.3}
+
+The mesh may be too coarse near the heated surfaces. This may be the case in high Rayleigh number natural convection problems where the changes in velocity and temperature happen very close to the walls. If this is the case, you need to refine the mesh near the heated objects.
+
+\Question[]{What is "Error: Can't use non-numeric string ..."?}{0.3}{0.3}
+
+You have probably entered non-numeric character for your power or property (e.g. conductivity). Check your blocks, plates, etc.
+
+\Question[]{What is "Error: An unknown property was found ..."?}{0.3}{0.3}
+
+You have probably entered a non-numeric character for your properties such as conductivity. Check your properties for blocks, plates, etc.
+
+\Question[]{What is "Error: floating point exception ..."?}{0.3}{0.3}
+
+A divide fault by zero has occured because some properties have been assigned zero values. Please check your objects.
+
+\Question[]{What is "Warning: An error or interrupt occured while reading the journal file ..."?}{0.3}{0.3}
+
+Either a divide fault by zero has occurred because some properties (such as conductivity) have been assigned zero values or the computation has resulted in some unacceptable number.
+
+\Question[]{What is happening with my solver?}{0.3}{0.3}
+Icepak is hanging after the following messages in the message window: Fluent/UNS files written -- starting UNS in the job directory ...
+
+The environemnt variable pointing to the solver is not set correctly. Please check this by typing env. If this is not set properly, set the variable by entering the complete path to the solver ...
+setenv FLUENT INC...
+
+\Question[]{In a transient ANSYS Icepak simulation, how to to auto-save the results at frequent time-step?}{2.0}{2.0}
+
+ANSYS Icepak provides an option to save solution at specific intervals, following are the steps for specifying solution save interval 
+
+\begin{itemize}
+  \item Under Problem setup, double click on Basic parameters 
+  \item Select Transient setup in Basic parameters panel
+  \item Click on “Edit parameters”, option next to Transient 
+  \item Specify “Solution save interval”, default is constant time step of 10, a user modify this value or also select varying option for saving the solution at variable time-steps.
+\end{itemize}
+
+
+\Question[]{How to include solar loading in an Icepak model?}{2.0}{2.0}
+The solar loading can directly be modeled beginning in ANSYS Icepak 14. Here is the procedure:
+\begin{enumerate}
+  \item Enable Solar Loading from Basic Parameters / General Advanced Setup
+  \item Specify Date, Month, Time and Location information ( Time input is based on a 24 hr clock)
+  \item Specify Illumination Parameters
+\begin{itemize}
+  \item Sunshine fraction: 0 to 1: Used to account for the effects of clouds which may reduce the direct solar irradiation.
+  \item Ground Reflectance: 0 to 1: Determines the contribution of reflected solar radiation from ground surfaces.
+\end{itemize}
+  \item Define the North direction vector +X is default North
+\end{enumerate}
+
+\Question[]{Start transient solution from steady state solution}{2.0}{2.0}
+In ANSYS Icepak there are two options to restart a transient solution, 
+1) Restart using Interpolated data
+2) Restart using Full data 
+
+If the user is interested in restarting a solution using an Interpolated data, then all the user has to do is select "Interpolated data" as restart type, and then browse to select the previous steady start solution. 
+
+If the user is interested in restarting a solution using a Full data then please use the following steps (applies to both steady state and transient): 
+1. When starting the steady state solution, in the Solve panel/Advanced tab, make sure that the "Merge zones when possible" field is switched off.
+2. When starting the transient solution, do a full data restart from the previous steady state solution.
+
+WARNING: If the "Merge zones when possible" field is switched on (default) in the original steady state solution, then the transient will not start. WORKAROUND: Switch off this field and run a 2nd steady state solution from the original one usinng interpolated data restart . Then use this 2nd steady state solution as the restart ID for the transient solution.
+
+\Question[]{In natural convection problem, what boundary conditions should I specify to a boundary opening?}{2.0}{2.0}
+
+In ANSYS Icepak the default condition of Cabinet boundary is adiabatic wall. A user can convert the given boundary to an opening by changing the default condition in “Properties” tab of Cabinet to Opening.
+
+For natural convection problem, for openings keep the default option for velocity and pressure i.e. keep the option deselected. The temperature value can also be kept as default i.e. “ambient”.
+
+\Question[]{How to avoid radiation calculation for detailed ball grid for a detailed package model in DO radiation model?}{2.0}{2.0}
+It is not possible to unselect some objects from the discrete ordinate radiation model like S2S model. 
+
+However, it is possible to encase them into a solid block with the material property of “air-solid”. This will make no difference in the results but the ball grid will not be used in the discrete ordinates calculation or the convectional calculations in between the ball grid. This will save time.
+
+\Question[]{Patching temperatures for transient runs in Icepak}{2.0}{2.0}
+Go to Solve>Patch Temperatures.
+
+This opens the Patch temperatures panel where you can set the initial temperature for blocks and conducting thick plates.
+This solution is valid for Icepak version 14 and above.
+
+\Question[]{How do I apply a transient thermal loading (power) to my block?}{2.0}{2.0}
+To specify Transient thermal loading (Power) to a block : 
+
+1. Navigate to Problem setup and double click on Basic Parameters
+2. Under "Basic Parameters" panel, select Transient setup tab, and toggle "Transient" option
+3. Now Edit the desired block and specify the Total power. 
+4. Then select "Transient" instead of "Constant value" in the Properties field of the block. Now, click "Edit" and you will need to specify tS and tE (the starting and ending times within which the specified power is on), and the time variation of power with time (Linear, Power law, etc.). 
+Note that using a block option, you can specify transient loading for solid or fluid blocks only. 
+
+Sources (planar or volumetric) can also be used to specify transient power loading.
+
+\Question[]{In Icepak, restarting a Transient model from a Steady state solution does not work when “Full data” option is used. Why? Is there any work around?}{2.0}{2.0}
+There may be issues while restarting a transient solution from a steady state solution using “Full data” option, if "Merge zones when possible" function is selected under Run solution and Advanced tab.
+The option "Merge zones when possible” tries to group objects that are of similar type (properties and boundary condition). It helps to reduce the memory needed for the case file. However, if you run a steady state first with this option on, then try to restart a transient problem, there may be chances that the number of zones or zone id are changed, and the solver is trying to use the zones from the previous case file and gives error. 
+
+Following workaround can be used to avoid issues with training restart:
+
+(1) Run a steady state case with " Merge zones when possible " switch off, and then restart transient case using full data from steady case. 
+
+(2) Start the transient run using “Interpolated” steady state data.
+
+(3) Use transient solver from the beginning with steady state boundary conditions. Large time step size can be use to get a steady state solution using transient solver.
+
+\Question[]{How to apply transient loading (Power) to source object?}{2.0}{2.0}
+Transient power/load to a source (planar or volumetric) can be applied using the following procedure. 
+
+Initially define the model as Transient model, through Problem Setup--> Basic parameters --> Transient set up ---> time variation as Transient 
+
+Then edit the source and give the Total power. 
+
+Select "Transient", and click "Edit" and specify tS and tE (the starting and ending times within which the specified power is on), and the time variation of power with time (Linear, Power law, etc.). 
+
+Note that transient loading to a solid or fluid blocks, and to a thick conducting plate can also be applied using similar steps.
+
+\Question[]{How can I simulate a thermostat to control the power assigned to an object based on device temperature?}{2.0}{2.0}
+
+This can be done using Thermostat macro available in Icepak 14 version onward.
+
+Macro-->Thermostat-->Source
+
+\Question[]{Icepak中有哪些可用的函数？}{2.0}{2.0}
+\begin{verbatim}
+- ~ !              Unary minus, bitwise NOT, logical NOT
+* / %              Multiply, divide, remainder
++ -                Add, subtract
+<< >>              Left shift, right shift
+< > <= >=          Comparison: less, greater, less or equal, greater or equal
+== !=              Equal, not equal
+&                  Bitwise AND
+^                  Bitwise XOR
+|                  Bitwise OR
+&&                 Logical AND
+acos(x)            Arc-cosine of x
+asin(x)            Arc-sine of x
+atan(x)            Arc-tangent of x
+cos(x)             Cosine of x.
+cosh(x)            Hyperbolic cosine of x
+exp(x)             Exponential of x
+floor(x)           Greatest integral value less than or equal to x
+fmod(x,y)          Floating point remainder of x/y
+hypot(x,y)         Returns sqrt(x*x + y*y)
+pow(x,y)           x to the y power, xy
+sin(x)             Sine of x
+sinh(x)            Hyperbolic sine of x
+sqrt(x)            Square root of x
+tan(x)             Tangent of x
+tanh(x)            Hyperbolic tangent of x
+abs(x)             Absolute value of x
+log(x)             Natural log of x
+log10(x)           Log base 10 of x
+double(x)          Promote x to a floating point
+int(x)             Truncate x to an integer
+round(x)           Round x to an integer
+rand(x)            Return a random floating point value between 0 and 1
+srand(x)           Set the seed for the random number generator to the integer xy
+\end{verbatim}
+
+
+%\Question[]{}{2.0}{2.0}
+
+%\Question[]{}{2.0}{2.0}

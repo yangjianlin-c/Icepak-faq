@@ -1,0 +1,1 @@
+for %%f in (*.png *.jpg *.tiff) do bmeps -c -leps1 %%f %%~nf.eps

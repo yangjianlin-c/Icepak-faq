@@ -1,0 +1,225 @@
+\section{网格划分}
+\Question[Q-mesh-size]{网格大小应该如何确定？}{0.1}{0.1}
+X，Y，Z方向的最大网格参考cabinet的长度，粗网格约取1/10，再去做局部加密。
+
+网格的方法，具体数值应该根据实际情况设定。总的原则是：尽量在高速度梯度和温度梯度处加密网格。
+
+Sources網格是設置其在Y，Z的網格數。對於發熱量大的元件(溫度梯度大)，內部要網格加密，否則容易無法正確捕捉溫度變化，造成計算誤差或是發散。
+
+
+\Question[Q-mesh-checkmesh]{怎么检查网格？}{0.1}{0.1}
+计算是利用网格节点建立线性迭代，如果网格出现负体积或是疏密相差太多皆会导致计算实的不收敛。对于六面体网格，主要是面对齐率（face alignment）不要低于0.15。
+
+\Question[Q-mesh-structer]{什么是结构化网格和非结构化网格？}{0.1}{0.1}
+
+从严格意义上讲，结构化网格是指网格区域内所有的内部点都具有相同的毗邻单元。它可以很容易地实现区域的边界拟合，适于流体和表面应力集中等方面的计算。它的主要优点是：
+\begin{itemize}
+  \item 网格生成的速度快。
+  \item 网格生成的质量好。
+  \item 数据结构简单。
+  \item 对曲面或空间的拟合大多数采用参数化或样条插值的方法得到，区域光滑，与实际的模型更容易接近。
+\end{itemize}
+
+它的最典型的缺点是适用的范围比较窄，只适用于形状规则的图形。
+
+同结构化网格的定义相对应，非结构化网格是指网格区域内的内部点不具有相同的毗邻单元。 即与网格剖分区域内的不同内点相连的网格数目不同。从定义上可以看出，结构化网格和 非结构化网格有相互重叠的部分，即非结构化网格中可能会包含结构化网格的部分。
+
+对同一个几何造型，如果既可以生成结构化网格，也可生成非结构化网格， 当然前者要比后者的生成复杂的多，那么应该选择哪种网格，两者计算结果是否相同，哪个 的计算结果更好些呢？
+
+一般来说，结构网格的计算结果比非结构网格更容易收敛，也更准确。但后者容易做。 影响精度主要是网格质量，和你是用那种网格形式关系并不是很大。如果结构化网格的质量很差， 结果同样不可靠，相对而言，结构化网格更有利于计算机存储数据和加快计算速度。 结构化网格据说计算速度快一些，但是网格划分需要技巧和耐心。非结构化网格容易生成， 但相对来说计算速度要差一些。
+
+\Question[]{可以单独设置某些模块的网格大小吗？}{0.1}{0.1}
+有两种方式：
+\begin{itemize}
+  \item 对某些模块逐个进行单独设置。如\autoref{G:perobj_mesh}\\
+\begin{figure}[htp]
+  \centering
+  \includegraphics[width=9.5cm]{perobj_mesh}
+  \caption{单独设置模块的网格大小}\label{G:perobj_mesh}
+\end{figure}
+   \item 对某些模块的网格一起设置。首先创建一个Assembly，然后在这个Assembly的属性中设置其网格特性，在网格划分的时候勾选~Mesh assemblies separately~选项。
+\end{itemize}
+
+\Question[Q-advmodel-iges]{导入~IGES，STEP~文件到Icepak？}{0.1}{0.1}
+可以利用~IGES，STEP~文件将~CAD~软件（如~Pro/ENGINEER, Solidwork）创建的几何模型导入到Icepak中，这样可以节省大量的建模时间。
+
+下面的这些形状可以转化到Icepak：矩形， 棱镜，圆形， 圆柱面，多边形及矩形面。
+
+注意Icepak只能导入~CAD~模型中的点、曲线、面或它们的组合。如果~IGES~文件只包含点和线，通过选择\menu{File \jt Import}菜单中的 \tab{IGES points+lines} 选项，可以更方便地导入模型。
+
+\danger\\ 从~IGES，STEP~文件导入模型在Icepak中是无法直接进行求解的，还必须进行相关设置。这种方法只是导入了几何外形，免去了在Icepak中麻烦地输入对象的坐标尺寸。
+\enddanger
+
+\Question[Q-advmodel-caldefine]{做自然散热时计算域的设定？}{0.1}{0.1}
+
+通过在Icepak增加重力加速度项，Icepak求解器会自动使用~Boussinesq~假设模拟自然对流流场。为了让模型周围的空气对流场充分发展，必须把整个计算域取的足够大，也就是~cabinet~要取的足够大。
+
+Icepak推荐：
+
+设需要模拟的模型三维上最大尺度为~$L$，重力为~$y$~轴负向($y-$)，则~cabinet~外边界距离模型相应外壁距离有这样一些规定：
+\begin{itemize}
+  \item $y+>2L$。在y轴正向区域，记做~$y+$~，这个间距大于2倍特征长度，也就是在自然对流浮力上方空间大于~$2L$；
+  \item $y->L$。浮力下方空间大于~$L$，除非你的模型直接放在地面上，下面用wall；
+  \item 其它四个方向的距离~$>0.5L$
+\end{itemize}
+
+另外做自然对流，cabinet六个面都打开成opening，opening的物性使用Icepak缺省物性，也就是使用环境温度作为温度边界就可以了。
+
+还有，一般做自然对流问题，要把模拟的整个模型做一个非连续网格，以减小计算量。
+
+最后，模拟自然对流，模型外壁面由于左右两侧都是空气，不要用wall，用plate或者block都可以，所有对象都不需要增加对流换热系数条件，Icepak会求解空气场使用固－流耦合条件自动计算表面对流换热量。
+
+\Question[Q-advmodel-flow_resistances]{如何模拟流阻？}{0.1}{0.1}
+
+\Question[]{如何模拟真空环境？}{0.1}{0.1}
+首先需要新建一种流体工质以模拟真空环境，对于定常计算，只要将该工质的密度和导热率设为一个极小值，譬如1e-6即可（不要太小，否则求解可能会不收敛）。
+
+其次真空环境中只能通过传导和辐射方式散热，因此在Basic parameter面板中只求解温度变量。
+
+接着在Advance solver setup面板中对Temperature变量采用W型多网格，并且其Termination criterion 和Residual reduction tolerance都设置为1e-6左右。
+
+最后将Basic settings面板中Energy残差设置为1e-18左右就可以开始求解了。
+
+注意：CABINET六个面设置为free的OPENING，而且cabinet的尺寸需要大于模型的尺寸。
+
+\Question[Q-advmodel_solor]{如何太阳辐射效应？}{0.1}{0.1}
+Icepak中可以对机箱璧（Wall）施加外部热流（Outside heat flux），它可以模拟太阳辐射热源，单位为~$W/m^2$。
+
+具体值应该设置为多少可以查找相关手册或资料。另外Icepak中自带一个计算太阳辐射热流值的宏：
+
+Macro--Other--solar flux 输入时区、月份、日期和经纬度，它可以计算出各个面的太阳辐射热流值，然后作为边界条件加在机箱壁面上。
+
+\begin{table}[htp]
+\caption{各种涂层的系数\cite{thermal_finishes}}
+\label{thermal_finishes}
+\begin{center}
+\begin{tabular}[t]{lll}
+  & 阳光吸收性 $\alpha$  &  辐射发射率 $\varepsilon$   \\ \hline
+白色喷漆 & 0.25 & 0.91   \\ \hline
+黑色喷漆 & 0.88 &  0.88   \\ \hline
+无表面处理（裸露铝板） & 0.08 & 0.09  \\ \hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\Question[Q-advmodel-heatpipe]{如何模拟热管？}{0.1}{0.1}
+
+在~Icepak中热管（Heat Pipe）可以使用实体（Solid）来近似模拟。由于热管的轴向传导率很高，通常为~$2\times10^4\thicksim3\times10^4W/mK$。非轴向的传导率可以认为与热管的材料的传导率。
+
+轴向传导率的计算公式：
+\begin{equation*}
+    K = L/AR
+\end{equation*}
+其中，$L, A$~分别为热管的长度和截面积；
+
+$R$~为热管的全局热阻，一般取~$0.1\thicksim0.2 C/W$。
+
+在Icepak中建模的具体步骤如下：
+\begin{enumerate}
+  \item 创建一个Block，对其新建一种材料。
+\begin{figure}[htp]
+  \centering
+  \includegraphics[width=8.8cm]{pipe_edit1}
+  \caption{热管模型定义}\label{G:pipe_edit1}
+\end{figure}
+  \item 新建材料为正交各向异性，热管轴向取1，其它两个方向为相应的缩小系数\cite{iceug}。\\
+  如\autoref{G:pipe_edit2}创建的热管在轴向的传导率为30000，其它两个方向的传导率为150.
+\begin{figure}[htp]
+  \centering
+  \includegraphics[width=14cm]{pipe_edit2}
+  \caption{热管正交各向异性材料定义}\label{G:pipe_edit2}
+\end{figure}
+\end{enumerate}
+
+\begin{example}
+\begin{equation*}
+\rho = \frac{c({\rm HCl}) + \rm [OH^-] - [H^+]
+}{c({\rm NaOH})+ \rm [H^+] - [OH^-] }
+\end{equation*}
+\end{example}
+
+\cmd{print~各向异性}
+
+\begin{advanced}
+新建材料为正交各向异性，热管轴向取1，其它两个方向为相应的缩小系数\cite{iceug}
+\end{advanced}
+
+\Question[]{How do I control my mesh quality and quantity?}{0.3}{0.3}
+
+    There are two types of mesh controls you can use: global controls and per-object controls. Global controls are "Max X", "Max Y" and "Max Z", "Max init height", and "Mesher defaults". These controls are valid inside the entire cabinet. "Per-objects" controls are valid for one object only. Examples of per-object controls are the high side and low side mesh specifications for plates, diameter count for fans, etc. The mesh quality is measured in terms of Aspect Ratio, Face alignment and Volume. For more details, please refer the Icepak manual or the training notes.
+
+\Question[]{What is Aspect ratio?}{0.3}{0.3}
+
+    The Aspect ratio of an element is the ratio of the smallest length to that of the largest length of the element. Normally, we would like to limit this ratio to about 10\%. But in some cases, some of the elements may end up having larger aspect ratios. To reduce the aspect ratio, add more grid lines in the area where the aspect ratio is large.T
+
+\Question[]{What is Face alignment?}{0.3}{0.3}
+
+    This is a measure of element quality for your mesh. It is defined as the cosine of the angle between the line connecting the center points of two neighboring cells and the interface plane between the cells. The Face alignment ratio goes from 0 to 1. A Face alignement of 1 indicates the best element quality, whereas 0 indicates the worst quality. Your model may not converge if you have elements with Face alignements which are very small. In general, avoid elements with face alignments of 0.15 or less.
+
+\Question[]{What is Volume?}{0.3}{0.3}
+
+    Volume refers to the volume of elements in your mesh. The Volume of elements may sometimes affect the convergence behavior of your model. The model may not converge if you have elements with very small volumes. In general, avoid elements with Volumes of 1e-12 or less. However, the convergence problem can also be eliminated by increasing the precision of your machine.
+
+\Question[]{When do I use a coarse mesh?}{0.3}{0.3}
+
+    Use a coarse mesh for initial model runs. This will allow you to quickly know if the model runs and whether the solution makes sense.
+
+\Question[]{When do I use a fine mesh?}{0.3}{0.3}
+
+    Use a fine mesh for final Icepak runs and to verify whether your solution is mesh independent (i.e., whether it changes with grid refinement).
+
+\Question[]{What is the best way to refine my grid?}{0.3}{0.3}
+
+    It depends on the situation. In general, set the "Max X", "Max Y" and "Max Z" sizes to about 1/20 of the cabinet dimensions. You may then set the Mesher defaults ("Set params") to either "Normal" or somewhere between "Normal" and "Coarse" (e.g. click "Coarse" and then set the "Max size ratio" to 3 or 5). After examining the mesh, if you find that some areas in your domain need grid refinement, use the per-object controls for the object(s) nearest to the desired area.
+
+\Question[]{How do I get rid of bad elements?}{0.3}{0.3}
+
+    It varies from case to case. Usually, you can do one of two things: use the per-object controls for the object(s) nearest to the area where the quality is bad, or set the "Max O-grid height" to a small number (e.g. 1e-4 to 1e-6) in the "Edit mesher defaults".
+
+I am receiving messages asking me if I want to make changes to my model but I don't want to make changes, what should I do?
+
+    Cancel meshing and change the "Minimum object separation" value in "File/Configure" to a larger number. Icepak compares the separation distance between faces or sides (of different objects) and gives you a warning only if the separation distance is less than this number.
+
+\Question[]{When do I use the Tetra mesher?}{0.3}{0.3}
+
+    Use this mesher only when you cannot use the Hexa mesher. The tetra mesher usually gives a large mesh count, especially when you have objects with small thickness.
+
+\Question[]{What is the "Max init height"?}{0.3}{0.3}
+
+    This is a global specification that controls the height of elements near the surfaces of all objects. The height of the first layer of elements on all the faces will be approximately equal to the value specified as "Max init height". Use this control only when you don't have many objects, as the mesh count can be very large.
+
+\Question[]{When do I use the "Max init height"?}{0.3}{0.3}
+
+    Use the "Max init height" only when the number of objects is not large. It is a global setting and restricts the size of elements near the surfaces of all objects. As a result, the mesh count can be very large. If you want local mesh refinement, use per-object controls for selected objects only.
+
+\Question[]{What is "Error: Child exited ... can't make mesh"?}{0.3}{0.3}
+
+    It means that no mesh could be created with the current mesh parameters. To generate a mesh, change the mesh control parameters (global and/or per-object). If this doesn't work, modify the model slightly, focussing on the object(s) that you think are causing the meshing problem. To find out if a particular object is causing a meshing problem, deactivate that object and construct a mesh. If the problem goes away, that is the source of the problem.
+
+\Question[]{My mesh count is too large, what should I do?}{0.3}{0.3}
+
+    To reduce your mesh count,
+\begin{itemize}
+  \item Check to see if your cabinet is too big for the model
+  \item Consider using the "Coarse" option or settings between the "Coarse" and "Normal" options
+  \item Consider reducing the "Max X", "Max Y" and "Max Z" settings
+  \item Check to see if you have very thin plates and, if possible, make them contact resistance or conducting thin plates.
+  \item Check to see if you can align nearly-aligned faces, Icepak tends to put many mesh lines between these faces. To see if this is the case, take a plane cut and look for densely placed grid lines.
+\end{itemize}
+
+\Question[]{What is "Warning: Minimum number of stations"?}{0.3}{0.3}
+
+    In some cases, Icepak puts in a fewer number of elements than it normally does and gives a warning to this effect. However, this should not cause any problems.
+
+\Question[]{The mesh control settings I have specified do not work. What is happening?}{0.3}{0.3}
+
+    In some cases, a given set of controls may not give the desired mesh. This is because the meshing algorithm may not be able to honor all the controls specified. In such cases, generate a mesh using different sets of controls. You may have to try a few settings before you are satisfied with the mesh.
+
+\Question[]{My mesh quality is good, but the solution does not converge. Why?}{0.3}{0.3}
+
+The solution may diverge for one or more of the following reasons:
+\begin{itemize}
+  \item There are elements with very small volume
+  \item The aspect ratio of some elements is large
+  \item The relaxation factors are not appropriate
+\end{itemize}

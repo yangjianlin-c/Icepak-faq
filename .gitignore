@@ -1,0 +1,55 @@
+# ===== LaTeX 编译中间文件 =====
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.lon
+*.lor
+*.ton
+*.tor
+*.idx
+*.ind
+*.ilg
+*.ist
+*.glo
+*.gls
+*.glg
+*.thm
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.dvi
+*.xdv
+*.ps
+*.fdb_latexmk
+*.fls
+*.synctex
+*.synctex.gz
+*.bak
+*.nav
+*.snm
+*.vrb
+*.nlo
+*.nls
+*.pyg
+*.pdfsync
+*.tmp
+
+# 本地编译的 FAQ PDF（Release 由 CI 发布）
+/Icepak-faq.pdf
+
+# ===== 编辑器 / IDE =====
+.vscode/
+.idea/
+*.swp
+*~
+
+# ===== 操作系统 =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk

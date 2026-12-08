@@ -1,0 +1,282 @@
+\section{建模}
+
+\Question[]{My model is very complicated, what is the best way to build it?}{0.3}{0.3}
+
+    Start simple. First include the most important items such as the cabinet, big power devices, fans, vents and openings, if any. For first level analysis, ignore small details. For example, you may smear power sources over blocks or plates, instead of modeling them in detail using small blocks. Make sure the simple model runs well and the solution makes sense. You can then gradually include more details into your model. It is absolutely essential that you build your model step by step!
+
+\Question[]{怎么样才能简化我的模型？}{0.3}{0.3}
+
+可以从以下方面简化模型：
+\begin{itemize}
+  \item 是否可以使用对称条件来简化模型
+  \item using planar objects instead of thin objects
+  \item breaking the model into two or more smaller models
+  \item using heat sink macros if applicable
+  \item neglect small curves, small protrusions, etc.
+  \item 对齐有微小间隙的面
+\end{itemize}
+
+\Question[Q-model-methods]{Icepak支持哪些建模方式？}{0.1}{0.1}
+Icepak支持多种建模方式，主要有以下几种：
+
+\begin{itemize}
+  \item\textbf{基于对象建模：} 箱体、块、风扇、PCB~板、通风口、自由开口、空调、板、壁面、管道、源、阻尼、散热器、离心风机、各种封装件模型等，用户可以直接从 Icepak的菜单调用现成的模型，无须从点、线、面开始建模；
+  \item\textbf{基于几何模型建模：} Icepak提供各种形状的六面体、棱柱、圆柱、同心圆柱、椭圆柱、椭球体，斜板、多边形板、方形或园形板，在这些基本模型基础上可以构造出各种复杂形状的几何模型；
+  \item\textbf{模型库：}
+  \begin{description}
+    \item\textbf{材料库：}包括各种气体、液体、固体以及金属与非金属材料库；
+    \item\textbf{风扇库：}包括~Delta, Elina, NMB, Nidec, Papst, EBM, SanyoDenki~等厂家的风扇模型；
+    \item\textbf{封装库：}各种~BGA、QFP、FPBGA、TBGA~封装模型，用户可以随时上网更新自己的模型库；
+    \item\textbf{自定义库：}用户还可以用已经创建好的模型建立自己的库；
+  \end{description}
+  \item\textbf{ECAD/IDF输入：} IDF（如~Cadence, Mentor Graphics, Zuken, Synopsys~等）格式的文件直接输入；
+  \item\textbf{专用的CAD软件接口\textit{IcePro}：} \textit{IcePro}~可以直接导入~CAD~模型，如~Assembly, Part, Iges, Step, Sat~格式文件，并能自动转化为 Icepak模型。适用的~CAD~软件有：Pro/E, UG, I-deas, Catia, Solidworks, Solidedge~等。
+\end{itemize}
+
+\Question[Q-model-enviroment-define]{如何设定环境温度？}{0.1}{0.1}
+
+\Question[Q-model-model-key]{Icepak快捷键及鼠标操作}{0.1}{0.1}
+通过\menu{Options \jt Mouse bindings}可以设置鼠标操作方式的定义，默认的鼠标操作如\autoref{T:model-key}。
+
+\begin{table}[htp]
+\caption{Icepak快捷键及鼠标操作}
+\label{T:model-key}
+\begin{center}
+\begin{tabular}[t]{|l|l|}
+ \hline
+ \multicolumn{2}{|c|}{实体方向操作}      \\ \hline
+ 左键拖动 &  旋转实体     \\ \hline
+ 中键拖动 &  平移实体     \\ \hline
+ 右键上、下拖动 &  缩小、放大     \\ \hline
+ 右键左右拖动 &  屏幕平面内旋转实体     \\ \hline
+\multicolumn{2}{|c|}{实体大小、位置操作}      \\ \hline
+ Shift 左键 &  选择实体：点击边线，选择单一实体；拖动，框选多个实体    \\ \hline
+ Shift 中键拖动 &  平移实体     \\ \hline
+ Shift 右键拖动 &  调整实体大小     \\ \hline
+\\ \hline
+Control-a & Toggle object active \\ \hline
+Control-c & Copy and move selected objects or groups \\ \hline
+Control-e & Edit object or postprocessing object \\ \hline
+Control-f & Find in tree \\ \hline
+Control-l & Go back to the main version of the project. \\ \hline
+Control-m & Open or close the model subtree. \\ \hline
+Control-n & Create a new project. \\ \hline
+Control-o & Open an existing project. \\ \hline
+Control-p & Print screen \\ \hline
+Control-r & Redo \\ \hline
+Control-s & Save the project. \\ \hline
+Control-t & Open or close the currently selected tree node. \\ \hline
+Control-v & Toggle object visible \\ \hline
+Control-w & Toggle shading between wireframe, solid, and selected-solid. \\ \hline
+Control-x & Move selected objects or groups \\ \hline
+Control-z & Undo \\ \hline
+Delete &    Delete the current object \\ \hline
+F1 &  Go to the main help page for this program. \\ \hline
+F5 &  Set wireframe offset \\ \hline
+F6 &  Set wireframe offset to 0 \\ \hline
+F7 &  Increment wireframe offset \\ \hline
+F8 & Decrement wireframe offset \\ \hline
+Shift-I &   Isometric view \\ \hline
+Shift-R &   Reverse view \\ \hline
+Shift-X &   View in X direction \\ \hline
+Shift-Y &   View in Y direction \\ \hline
+Shift-Z &   View in Z direction \\ \hline
+Shift-question & Print shortcuts \\ \hline
+h &Home position \\ \hline
+s & Scale to fit \\ \hline
+z & Zoom in \\ \hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\Question[Q-model-opening]{Opening~和~Grill~有什么区别，通风口改用什么建模？}{0.1}{0.1}
+Opening~和~Grill~都是用来创建通风口的。Opening~是完全敞开的通风口。但是如果要模拟具有流阻的通风口就要用到~Grill，如金属网、打孔板。因流体流过会有压力损失，这个参数主要是决定流速和压力损失之间的关系。Grill~可以设置速度损失系数（Velocity loss coefficient），或者通过设置开孔率大小由程序自动计算速度损失系数。
+
+开孔率定义为开孔面积与总面积之比，在~$[0\sim1]$~之间，1~表示完全敞开，0~表示完全封闭。
+
+\Question[Q-model-plate]{Plate~和~Block~有什么区别？Plate~有厚度，看起来也是一个体啊。}{0.1}{0.1}
+Plate~为二维，内部无网格，而~Block~则为三维。因而 Plate 在厚度方向上无参数变化，一般用来模拟比较薄的平面体。
+
+\Question[Q-model-scope-define]{求解区域大概设多大才合适？}{0.1}{0.1}
+在Icepak中求解区域设多大才合适呢？求解区域与模型大小有经验公式吗？
+
+\Question[Q-model-surface]{Icepak中可以画曲面吗？}{0.1}{0.1}
+ Icepak中不能画曲面，如果你要仿真必有曲面的模型可以试试使用外部~CAD~软件做出曲面，再从 Icepak中导入实体模型。
+
+\Question[]{cabinet设置成多大?}{0.3}{0.3}
+
+In general, the cabinet should be as large as your package enclosure, if you have any. In some cases, the package is suspended in air or it is inside a very large enclosure (like a wind tunnel). In such cases, it may be adequate to have a cabinet about 3-5 times as big as the size of the package in each direction.
+
+\Question{Cabinet的缺省特性}{0.2}{0.2}
+对~\tmd{Cabinet} 的壁面进行设置前，需了解其特性。其缺省特性是：
+\begin{itemize}
+  \item 壁面绝热
+  \item 壁面处速度为零
+\end{itemize}
+
+可以将 Cabinet 的壁面设置为其它类型：
+\begin{itemize}
+  \item walls –只有能量传递
+  \item openings, vents and fans –既有能量传递也有质量交换。
+\end{itemize}
+
+\Question{怎么在Block上建孔特征？}{0.2}{0.2}
+
+可以用Fluid Block来建孔，注意其网格优先级要高于所在的Block。
+
+\Question{对齐工具如何使用？}{0.2}{0.2}
+
+对齐工具的使用方法：
+
+\begin{figure}[htp]
+  \centering
+  \includegraphics[width=6cm]{align}
+  \caption{对齐操作}\label{G:align}
+\end{figure}
+
+1、对于A区的工具
+
+先用右键点击相应的工具图标，再用左键选择对齐的参照，按中键接受，再用左键选择被对齐的对象，也按中键接受，即完成对齐操作。
+
+2、对于B区的工具
+
+先用左键点击相应的工具图标，再用左键选择对齐的参照，按中键接受，再用左键选择被对齐的对象，也按中键接受，即完成对齐操作。
+
+注意：这个操作会改变被对齐的对象大小。
+
+\Question{模型的优先级有何作用，如何调整优先级？}{0.2}{0.2}
+
+一般情况为后建的模型优先级较高，数值编号越大优先级越高。但是如果通过编辑属性中的UPDATE进行更新，很有可能模型树后面的模型优先级较低的问题，因此造成网格划分的出错。
+
+更新模型时，可能造成模型树中的顺序与赋予模型的优先级不同步，这种现象尤其在存在assembly时需要注意。
+
+解决办法：
+\begin{itemize}
+  \item 通过鼠标拖动位置可以解决后面模型优先级低的问题。
+  \item 通过编辑优先级属性更改模型的优先级。
+\end{itemize}
+
+
+图中，Block2的优先级为14，而heatsink3的优先级为23，显然对于相同级别的block和heatsink而言，heatsink的优先级高于block，但模型树中block位于heatsink的底部。这是在模型更新时造成的。
+
+在这种情况下，尽管source的优先级高于block和heatsink，但source却不能得到正常的网格划分。Icepak会显示source无网格的错误提示。需要重点注意。
+
+通过鼠标拖动可以调整其优先级，优先级数值可以自动变化。
+
+\Question{如何设置散热器的接触热阻？}{0.2}{0.2}
+
+热阻计算公式如下：Rth=thickness/(conductivity*section area)
+
+如果已知接触热阻值和接触面积，solid material 可以选择air,然后根据上面的公式，计算出有效厚度（effective thickness）
+
+\Question{排气式和吸入式风扇各有什么特点？}{0.2}{0.2}
+
+排气式风扇一般可以让机柜内有更灵活的气流分布。
+
+吸入式风扇使用冷却和压缩了的气体，所以具有稍微增大风压的能力。另外，风扇还可以具有过滤吹进机柜空气的作用。但是风扇电机本身的发热会有预热气体的负面影响。
+
+\Question[]{My package is not surrounded by walls on all sides, is it OK to use the cabinet walls or should I put openings on these walls?}{0.3}{0.3}
+
+In general, it is not necessary to put openings on all cabinet walls. It is sufficient to put openings on the walls which are perpedicular to the dominant flow direction(s). However, make sure that the walls that don't have openings are far enough so that they don't influence the flow distribution near the package.
+
+\Question[]{Should I include the effect of gravity in my model?}{0.3}{0.3}
+
+It depends on the model. If you have fans or other means of forced convection, you may ignore the effect of gravity because, in general, the velocities due to gravity are small compared to those due to forced convection. However, if there is no forced convection in your model or the forced convection is weak, you may include the effect of gravity in your model. Typically, pure natural convection problems have maximum velocities of the order of 0.1-0.2 m/s. Compare this with the velocities you are likely to have in your cabinet due to fans, etc.
+
+\Question[]{Should I include the effect of radiation in my model?}{0.3}{0.3}
+
+In most forced convection cases (where fluid is pushed through by fans, pumps, etc.), the effect of radiation is under 2-5\% and may be ignored. In some cases, the effect may be of the order of 10\% or even greater and must be included. Examples are:
+
+\begin{itemize}
+  \item 自然对流
+  \item 密闭系统
+  \item isolated hot components radiating to nearby objects or the ambient
+  \item large areas radiating to the ambient
+  \item 太阳载荷
+\end{itemize}
+
+It is always a good practice to ignore the effect of radiation in the first level of analysis and include it later, in the final stages of analysis.
+
+\Question[]{The calculation for the view-factor matrix is taking too long, what is happening?}{0.3}{0.3}
+
+Your model probably has too many objects. Even if the number of objects participating in radiation is small, Icepak still involves the other objects in the calculation. One way of speeding the calculation is to construct the radiation.ff file from a simpler Icepak model and use this file in the actual model. To construct the simpler model, make a copy of the actual model and delete some components that are either not participating in radiation or have minimal effect on radiation. Then compute the view factor matrix and use the resulting radiation file (radiation.ff) in the actual model.
+
+\Question[]{How do I decide whether the flow is turbulent or laminar?}{0.3}{0.3}
+Icepak estimates the non-dimensional numbers which will help you determine whether the flow is turbulent or laminar. For forced convection problems, the number to watch is the Reynolds number, for natural convection problems, look at the Rayleigh number. You can look at the estimates of these numbers by clicking the "Reset" button in Solution/Setup. The numbers as well as the recommended flow setting will be displayed in the messages window. In general, the flow is considered tubulent if the Reynolds number is greater than 5000 or the Rayleigh number if greater than 1e+8. The user is advised to use his/her own judgement as to this setting, particulary when the flow regime is in the transition region (between laminar and turbulent).
+
+\Question[]{Is is easier to import a model from a CAD package or construct the model inside Icepak?}{0.3}{0.3}
+
+It varies from case to case. In many cases, you can easily and rapidly construct your model in Icepak. In some cases, however, it may be advantageous to import from CAD packages directly. This is true in situations where transfering the dimensions (sizes and locations) is time consuming.
+
+\Question[]{What are the CAD package files I can import into Icepak?}{0.3}{0.3}
+
+You can import an Icepak model from Pro/E directly. You can also import IGES files from any CAD package and DXF files from AutoCad.
+
+\Question[]{What units should I use?}{0.3}{0.3}
+
+You can use any system of units or a combination of them (e.g., SI, English system, etc.). You can define your units in the "Edit unit definitions" under "File/Configure". You can also define units locally for any particular object (dimensions, properties, etc.). However, in general, it is advisable to use a consistent set of units so that the possibility of error is minimized.
+
+\Question[]{How do I take the effect of elevation into account?}{0.3}{0.3}
+
+The effect of elevation can be taken into account by simply altering the density of air in the materials database. The default value of air density can be seen in "Model/Materials". Go to "Fluid/Gases/Air" and enter the new air density for the elevation under consideration. Make sure to click "Update" after editing the material properties.
+
+\Question[]{模型是对称的，但为何得到的结果不对称？}{0.3}{0.3}
+可能由下面的原因导致：
+\begin{itemize}
+  \item 网格不对称
+  \item 求解不收敛
+\end{itemize}
+
+\Question[]{I am modeling an interface material, shall I use contact resistance plate or a general heat transfer (full thickness) plate?}{0.3}{0.3}
+
+Unless the interface has appreciable thickness, use a contact resistance plate or a conducting thin plate. You may need to specify an effective thickness, solid material and/or a contact resistance values. The difference between a contact resistance plate and a conducting thin plate is that a conducting thin plate has both in plane and normal conduction, whereas a contact resistance plate has normal conduction only.
+
+\Question[]{What is a typical magnitude of flow velocity due to (pure) natural convection?}{0.3}{0.3}
+It is of the order of 0.1 m/s.
+
+\Question[]{Assembly 是何含义，有何用途？}{0.4}{0.4}
+Assembly is collection of Icepak Objects (e.g. PCB, Grills, Fans etc.) that are grouped and stored as a single unit.
+
+Creating Assembly helps in organizing the existing model, and it can also be exported (write assemblies) to be used in different models.
+
+Typically objects which are close to each other are put in an assembly.
+
+Assembly can be defined as a non-conformal Assembly using "Mesh separately" option in Assemblies ----> Meshing Panel.
+
+Using non-conformal assembly helps in reducing the mesh count in a model by confining the mesh within that particular assembly.
+
+http://www.fluentusers.com/icepak/training/non-conformal-lecture.pdf
+
+\Question[]{怎么给一个对象定义瞬态载荷/功率？}{0.4}{0.4}
+
+First select "transient" in basic parameters under Problem setup. Now Edit the desired block and give the Total power.
+
+Then select "Transient", instead of "Constant value". Now, click "Edit" and you will need to specify tS and tE (the starting and ending times within which the specified power is on), and the time variation of power with time (Linear, Power law, etc.).
+
+Note that you can specify transient loading for solid or fluid blocks only. Sources (planar or volumetric) can also be used to specify transient power loading.
+
+\Question[]{My chassis is not a rectangular prism, how can I construct the cabinet in Icepak?}{0.4}{0.4}
+You can use polygonal hollow blocks to block off a part of the cabinet.
+
+Hollow blocks not only allow you to shape your cabinet but also reduce the mesh size of your model, since no mesh is constructed inside them.
+
+The surfaces of the hollow blocks touching the meshed fluid now become the boundary of your domain.
+
+\begin{figure}[htp]
+  \centering
+  \includegraphics[width=9.5cm]{hol-block-mask-area}
+  \caption{不规则的外箱}\label{G:hol-block-mask-area}
+\end{figure}
+
+\Question[]{When should I use hollow blocks?}{0.4}{0.4}
+Use hollow blocks in any of the following situations:
+\begin{itemize}
+  \item To make a cut-out section in your cabinet
+  \item To represent a box of no thermal interest inside you cabinet (blocks air flow but has no thermal properties)
+  \item To represent a region that has a constant temperature or heat flux
+  \item To use recirculating openings inside your cabinet and model such things as air conditioners, etc.
+  \item To block off areas of known stagnant air or recirculation zones
+  \item To create an object that a thermal network object can be attached to.  Networks must attach to a physical face, but must have an unmeshed region for which they are a mathematical representation.
+\end{itemize}
+
+    http://www.fluentusers.com/icepak/doc/html/ug/node303.htm
