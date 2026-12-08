@@ -24,10 +24,18 @@ jobs:
             texlive-xetex \
             texlive-lang-chinese \
             texlive-latex-extra \
+            texlive-latex-recommended \
             texlive-fonts-recommended \
             texlive-fonts-extra \
+            texlive-font-utils \
             fonts-noto-cjk \
             latexmk
+
+      - name: Convert EPS figures for XeLaTeX
+        run: |
+          for f in fig/*.eps; do
+            epstopdf --outfile="${f%.eps}.pdf" "$f"
+          done
 
       - name: Compile (XeLaTeX, same steps as make.bat)
         run: |
@@ -35,6 +43,7 @@ jobs:
           makeindex Icepak-faq.idx
           xelatex -interaction=nonstopmode Icepak-faq.tex
           xelatex -interaction=nonstopmode Icepak-faq.tex
+          test -f Icepak-faq.pdf
 
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v4
