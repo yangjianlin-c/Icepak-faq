@@ -277,7 +277,7 @@
     \expandafter\question@ver\faqlastver|#6\@nil%
     \ifquestion@new
       \addtocontents{#1}{\protect\ref{#4}}
-      \addcontentsline{#2}{question}{\protect\numberline{\thequestion}#5}
+      \addtocontents{#2}{\protect\contentsline{question}{\protect\numberline{\thequestion}#5}{\thepage}}
       \ifnewfaqmark
         \marginpar{\vspace{-1em}\small\sffamily\raggedright{\color{red}#3}\\v#6}
       \fi

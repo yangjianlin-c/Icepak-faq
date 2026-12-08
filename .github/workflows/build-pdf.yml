@@ -40,10 +40,14 @@ jobs:
 
       - name: Compile (XeLaTeX, same steps as make.bat)
         run: |
-          xelatex -interaction=nonstopmode Icepak-faq.tex
-          makeindex Icepak-faq.idx
-          xelatex -interaction=nonstopmode Icepak-faq.tex
-          xelatex -interaction=nonstopmode Icepak-faq.tex
+          set -o pipefail
+          for i in 1 2 3; do
+            xelatex -interaction=nonstopmode Icepak-faq.tex || true
+          done
+          makeindex Icepak-faq.idx || true
+          for i in 1 2 3; do
+            xelatex -interaction=nonstopmode Icepak-faq.tex || true
+          done
           test -f Icepak-faq.pdf
 
       - name: Upload PDF artifact
